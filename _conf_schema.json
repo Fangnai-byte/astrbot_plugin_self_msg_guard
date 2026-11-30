@@ -144,8 +144,8 @@
   "learned_bots_hard_stop": {
     "description": "自动学到的对端机器人也主动刹车",
     "type": "bool",
-    "default": false,
-    "hint": "默认关：学到的账号只静音自动回复，不停掉整条消息，免得把真人误学成机器人后一直被静音。写进 peer_bot_ids 的账号不受这个开关影响。"
+    "default": true,
+    "hint": "0.2.0 起默认开：学到的账号也会掐掉整条消息。学错会自动过期（learned_bot_ttl_sec），真被误伤可以关掉，或把这个账号写进 exempt_sender_ids。"
   },
   "learned_bot_ttl_sec": {
     "description": "自动学到的对端机器人多久失效（秒）",
@@ -188,9 +188,9 @@
   },
   "quote_loop_rounds": {
     "type": "int",
-    "default": 5,
+    "default": 3,
     "description": "同一账号在窗口内引用/@ 机器人多少次后学为对端机器人",
-    "hint": "专治「只引用、每次说新内容」的 bot；真人偶尔引用不受影响。0 关闭。"
+    "hint": "0.2.0 起从 5 降到 3：只引用、每次说新内容的 bot 三轮就能被认出来。0 关闭。"
   },
   "pingpong_gap_sec": {
     "type": "float",
