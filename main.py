@@ -233,7 +233,7 @@ class SelfMsgGuardPlugin(Star):
     @property
     def learned_bots_hard_stop(self) -> bool:
         """学来的对端机器人要不要主动刹车；默认只静音自动回复，避免误伤真人。"""
-        return _as_bool(_cfg(self.config, "learned_bots_hard_stop", False), False)
+        return _as_bool(_cfg(self.config, "learned_bots_hard_stop", True), True)
 
     def _learn_bot(self, sender_id: str) -> None:
         """把某个账号学成对端机器人（带过期时间，误学不会永久生效）。"""
@@ -410,7 +410,7 @@ class SelfMsgGuardPlugin(Star):
         现在单独计数：同一发送者在窗口内第 N 次「引用或 @ 机器人」就学成对端机器人，
         默认只静音自动回复（不 stop 事件）；learned_bots_hard_stop=true 时才真停。
         """
-        rounds = _as_int(_cfg(self.config, "quote_loop_rounds", 5), 5)
+        rounds = _as_int(_cfg(self.config, "quote_loop_rounds", 3), 3)
         if rounds <= 0 or not sender_id:
             return False
         window = max(1, _as_int(_cfg(self.config, "pingpong_window_sec", 120), 120))
