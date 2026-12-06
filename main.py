@@ -233,7 +233,7 @@ class SelfMsgGuardPlugin(Star):
     @property
     def learned_bots_hard_stop(self) -> bool:
         """学来的对端机器人要不要主动刹车；默认只静音自动回复，避免误伤真人。"""
-        return _as_bool(_cfg(self.config, "learned_bots_hard_stop", True), True)
+        return _as_bool(_cfg(self.config, "learned_bots_hard_stop", False), False)
 
     def _learn_bot(self, sender_id: str) -> None:
         """把某个账号学成对端机器人（带过期时间，误学不会永久生效）。"""
@@ -279,7 +279,7 @@ class SelfMsgGuardPlugin(Star):
         """同一会话两次回应之间的最小间隔（秒），0 表示关闭节流。"""
         if not _as_bool(_cfg(self.config, "throttle_enabled", True), True):
             return 0.0
-        return max(0.0, _as_float(_cfg(self.config, "throttle_window_sec", 5), 5.0))
+        return max(0.0, _as_float(_cfg(self.config, "throttle_window_sec", 20), 20.0))
 
     def _allow_prefixes(self) -> list[str]:
         return _as_list(_cfg(self.config, "allow_prefixes", ["!self"]))
@@ -410,7 +410,7 @@ class SelfMsgGuardPlugin(Star):
         现在单独计数：同一发送者在窗口内第 N 次「引用或 @ 机器人」就学成对端机器人，
         默认只静音自动回复（不 stop 事件）；learned_bots_hard_stop=true 时才真停。
         """
-        rounds = _as_int(_cfg(self.config, "quote_loop_rounds", 3), 3)
+        rounds = _as_int(_cfg(self.config, "quote_loop_rounds", 5), 5)
         if rounds <= 0 or not sender_id:
             return False
         window = max(1, _as_int(_cfg(self.config, "pingpong_window_sec", 120), 120))
@@ -418,6 +418,15 @@ class SelfMsgGuardPlugin(Star):
             self._quote_hits = {}
         bucket = self._quote_hits.setdefault((session, sender_id), deque(maxlen=64))
         now = time.time()
+
+        # ★ 2026-12-06：光「引用/@ 机器人」不足以认定是 bot —— 真人聊天时也会连着引用。
+        #   真 bot 的特征是「机器人刚说完就接一句」，所以只有在上一条机器人发言后
+        #   learn_gap_sec 秒内出现的引用才计数；隔了很久才引用的不算。
+        gap = _as_float(_cfg(self.config, "learn_gap_sec", 12), 12.0)
+        outs = self._out_ts.get(session)
+        if gap > 0 and (not outs or now - outs[-1] > gap):
+            return False
+
         while bucket and now - bucket[0] > window:
             bucket.popleft()
         bucket.append(now)
