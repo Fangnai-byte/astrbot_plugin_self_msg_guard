@@ -144,8 +144,8 @@
   "learned_bots_hard_stop": {
     "description": "自动学到的对端机器人也主动刹车",
     "type": "bool",
-    "default": true,
-    "hint": "0.2.0 起默认开：学到的账号也会掐掉整条消息。学错会自动过期（learned_bot_ttl_sec），真被误伤可以关掉，或把这个账号写进 exempt_sender_ids。"
+    "default": false,
+    "hint": "默认关：学到的账号只静音自动回复。写进 peer_bot_ids 的账号不受这个开关影响"
   },
   "learned_bot_ttl_sec": {
     "description": "自动学到的对端机器人多久失效（秒）",
@@ -178,8 +178,8 @@
   "throttle_window_sec": {
     "description": "会话节流间隔（秒）",
     "type": "int",
-    "default": 5,
-    "hint": "默认 5 秒内同一会话只回应一次；0 表示关闭。"
+    "default": 20,
+    "hint": "同一会话里同一个人两次回应之间的最小间隔，0.2.1 起从 5 秒放宽到 20 秒"
   },
   "verbose_log": {
     "description": "详细日志（含放行判定）",
@@ -188,14 +188,20 @@
   },
   "quote_loop_rounds": {
     "type": "int",
-    "default": 3,
+    "default": 5,
     "description": "同一账号在窗口内引用/@ 机器人多少次后学为对端机器人",
-    "hint": "0.2.0 起从 5 降到 3：只引用、每次说新内容的 bot 三轮就能被认出来。0 关闭。"
+    "hint": "同一账号在窗口内引用/@ 机器人多少次后学为对端机器人；0.2.1 起还要求这些引用都发生在机器人发言后 learn_gap_sec 秒内"
   },
   "pingpong_gap_sec": {
     "type": "float",
     "default": 25.0,
     "description": "乒乓球判定：机器人「收到对方消息到回完」的往返耗时上限（秒）",
     "hint": "机器人一般 10~20 秒就回；真人聊天时这个往返通常更久。0 = 不看耗时。"
+  },
+  "learn_gap_sec": {
+    "type": "float",
+    "default": 12,
+    "description": "引用后多少秒内算「紧跟机器人发言」",
+    "hint": "只有紧跟机器人的引用才计入学习，真人隔一会儿再引用不算。0 = 关闭这个时序要求"
   }
 }
